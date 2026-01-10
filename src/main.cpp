@@ -1,13 +1,18 @@
 #include <Arduino.h>
-#include <Arduino.h>
 
 // Pins
 const int MOISTURE_ANALOG_PIN = A0; // Analog output (AO) of the sensor board
 const int MOISTURE_DIGITAL_PIN = 2; // Digital output (DO) of the LM393 comparator board
 
 // Calibration values for analog percentage mapping
-const int DRY_VALUE = 4095; // replace with measured dry reading
+const int DRY_VALUE = 1024; // replace with measured dry reading
 const int WET_VALUE = 0;    // replace with measured wet reading
+
+// Sample Interval
+const unsigned long SAMPLE_INTERVAL_MS = 10000;
+
+// Sample Identifier
+unsigned long sample_id = 0;
 
 void setup() {
   Serial.begin(115200);
@@ -38,6 +43,7 @@ void loop() {
   if (percent < 0.0f) percent = 0.0f;
   if (percent > 100.0f) percent = 100.0f;
 
+  Serial.print("Sample ");Serial.print(sample_id);Serial.print(": ");
   Serial.print("Raw: ");
   Serial.print(raw);
   Serial.print("  Moisture: ");
@@ -46,5 +52,6 @@ void loop() {
   Serial.print(d == LOW ? "LOW (active)" : "HIGH (inactive)");
   Serial.println();
 
-  delay(1000);
+  delay(SAMPLE_INTERVAL_MS);
+  sample_id++;
 }
